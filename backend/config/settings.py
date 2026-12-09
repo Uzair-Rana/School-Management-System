@@ -10,6 +10,8 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -39,8 +41,21 @@ def env_list(key, default=""):
     return [x.strip() for x in env(key, default).split(",") if x.strip()]
 
 
-SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-insecure-secret-key-change-me")
-DEBUG = env_bool("DJANGO_DEBUG", True)
+# Debug is off unless DJANGO_DEBUG=1 is set (local .env and docker-compose set it), so a
+# server started without configuration never shows debug pages to the public.
+DEBUG = env_bool("DJANGO_DEBUG", False)
+
+_DEV_SECRET_KEY = "dev-insecure-secret-key-change-me"
+_PLACEHOLDER_SECRET_KEYS = {_DEV_SECRET_KEY, "change-me", "changeme", "secret"}
+SECRET_KEY = env("DJANGO_SECRET_KEY", "") or (_DEV_SECRET_KEY if DEBUG else "")
+if not DEBUG and (SECRET_KEY in _PLACEHOLDER_SECRET_KEYS or len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5):
+    # Login tokens are signed with this key: a known or weak key lets anyone forge a login
+    # for any school (core.auth), so production refuses to start without a real one.
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be set to a random value of at least 50 characters when DJANGO_DEBUG is off. "
+        "Generate one with: python -c \"from django.core.management.utils import get_random_secret_key; "
+        "print(get_random_secret_key())\""
+    )
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", ".localhost,127.0.0.1")
 
 # Base domain: schools get <subdomain>.BASE_DOMAIN, the console is admin.BASE_DOMAIN,

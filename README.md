@@ -37,6 +37,18 @@ With Docker: `docker compose up --build`.
 
 Tests (need PostgreSQL): `cd backend && .venv\Scripts\python manage.py test tests`
 
+### Production settings
+
+Debug mode is off unless `DJANGO_DEBUG=1` is set. With debug off, the server refuses to start until
+`DJANGO_SECRET_KEY` is a random value of at least 50 characters (it signs every login token, so a known key
+would let anyone log in to any school). Generate one with:
+
+```powershell
+.venv\Scripts\python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Keep the key secret and the same across all servers and workers; changing it signs everyone out.
+
 ## Agencies, plans and features
 
 - **Agency** = one Owner's school or academy (one PostgreSQL schema). The Owner sets its name under

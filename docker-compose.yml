@@ -16,6 +16,7 @@ services:
     build: ./backend
     command: sh -c "python manage.py migrate_schemas --shared && python manage.py migrate_schemas --tenant && python manage.py runserver 0.0.0.0:8000"
     environment: &env
+      DJANGO_DEBUG: "1"  # development stack; production must set a real DJANGO_SECRET_KEY instead
       DATABASE_URL_HOST: db
       POSTGRES_PORT: "5432"
       REDIS_URL: redis://redis:6379/0
