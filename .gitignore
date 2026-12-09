@@ -1,0 +1,14 @@
+backend/.venv/
+backend/.env
+backend/media/
+backend/staticfiles/
+__pycache__/
+*.pyc
+frontend/node_modules/
+frontend/dist/
+.idea/
+.ruff_cache/
+*.log
+.env
+.env.*
+!.env.example

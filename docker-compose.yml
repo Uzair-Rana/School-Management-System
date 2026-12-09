@@ -1,0 +1,45 @@
+# Local stack: PostgreSQL, Redis, API, Celery worker + beat, web app.
+#   docker compose up --build
+#   docker compose exec api python manage.py bootstrap_platform --email you@example.com --password '...'
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: school_erp
+      POSTGRES_USER: school_erp
+      POSTGRES_PASSWORD: school_erp
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7
+  api: &backend
+    build: ./backend
+    command: sh -c "python manage.py migrate_schemas --shared && python manage.py migrate_schemas --tenant && python manage.py runserver 0.0.0.0:8000"
+    environment: &env
+      DATABASE_URL_HOST: db
+      POSTGRES_PORT: "5432"
+      REDIS_URL: redis://redis:6379/0
+      FRONTEND_URL: http://localhost:5174
+      CORS_ALLOWED_ORIGINS: http://localhost:5174
+    volumes: [./backend:/app]
+    ports: ["8000:8000"]
+    depends_on: [db, redis]
+  worker:
+    <<: *backend
+    command: celery -A config worker -l info
+    ports: []
+  beat:
+    <<: *backend
+    command: celery -A config beat -l info
+    ports: []
+  web:
+    image: node:22
+    working_dir: /app
+    command: sh -c "npm install && npx vite --host 0.0.0.0 --port 5174"
+    environment:
+      VITE_PROXY_TARGET: http://api:8000
+    volumes: [./frontend:/app]
+    ports: ["5174:5174"]
+    depends_on: [api]
+volumes:
+  pgdata:
