@@ -7,6 +7,8 @@ import { downloadCsv, downloadPng, downloadWorkbook } from "../../components/cha
 import PlanCards from "../../components/PlanCards";
 import { Button, Modal, Select, cx, useApi } from "../../components/ui";
 import { useAttendance, useLive, useSession } from "../../session";
+import Icon from "../../components/icons";
+import { Hero, HeroChip, SectionTitle, firstName, greeting } from "../../components/visuals";
 
 // ---------------------------------------------------------------- layout
 const SIZES = { third: "lg:col-span-2", half: "lg:col-span-3", twoThirds: "lg:col-span-4", full: "lg:col-span-6" };
@@ -85,29 +87,33 @@ export default function OwnerHome() {
 
   const k = board?.kpis;
   return (
-    <div className="-m-4 min-h-full bg-gradient-to-b from-slate-100 to-slate-50 p-4 md:-m-6 md:p-6">
-      {/* Header */}
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Analytics dashboard</div>
-          <h1 className="text-2xl font-bold text-slate-900">{school?.name}</h1>
-          <p className="text-sm text-slate-500">
-            {school?.plan} plan · <Link to="/owner/settings?tab=agency" className="text-indigo-700 hover:underline">{school?.url?.replace(/^https?:\/\//, "")}</Link>
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => board && downloadWorkbook(board.datasets, board.kpis, school?.name || "agency", board.range)}>
-            ⬇ Export to Excel
-          </Button>
-          <Button onClick={() => setAdding(true)}>+ Add chart</Button>
-        </div>
-      </div>
+    <div>
+      <Hero
+        eyebrow={`${greeting()}, ${firstName(user)}!`}
+        title={school?.name || "Your school"}
+        subtitle={<>{school?.plan} plan · <Link to="/owner/settings?tab=agency" className="underline decoration-white/30 underline-offset-2 hover:decoration-white">{school?.url?.replace(/^https?:\/\//, "")}</Link> · Your whole school in numbers.</>}
+        actions={
+          <>
+            <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-pencil-300 px-3.5 py-2 text-sm font-semibold text-chalk-900 shadow-sm transition hover:bg-pencil-200">
+              <Icon name="plus" className="h-4 w-4" /> Add chart
+            </button>
+            <button onClick={() => board && downloadWorkbook(board.datasets, board.kpis, school?.name || "agency", board.range)} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3.5 py-2 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20">
+              <Icon name="download" className="h-4 w-4" /> Export to Excel
+            </button>
+          </>
+        }
+      >
+        <HeroChip icon="student" value={k?.students?.toLocaleString() ?? "—"} label="students" />
+        <HeroChip icon="check" value={fmt(k?.attendance_rate, "%")} label="attendance" />
+        <HeroChip icon="coins" value={fmt(k?.collection_rate, "%")} label="fees collected" />
+      </Hero>
 
       {/* Filters: one row, above every chart */}
-      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+      <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+        <Icon name="calendar" className="ml-1.5 h-4 w-4 text-slate-400" />
         <div className="flex flex-wrap gap-1">
           {PRESETS.map((p) => (
-            <button key={p.key} onClick={() => setPreset(p.key)} className={cx("rounded-lg px-3 py-1.5 text-sm font-medium", preset === p.key ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100")}>
+            <button key={p.key} onClick={() => setPreset(p.key)} className={cx("rounded-lg px-3 py-1.5 text-sm font-medium", preset === p.key ? "bg-chalk-700 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100")}>
               {p.label}
             </button>
           ))}
@@ -148,16 +154,18 @@ export default function OwnerHome() {
       )}
 
       {/* KPI tiles */}
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
-        <Kpi label="Students" value={k?.students?.toLocaleString()} sub={`${k?.new_admissions ?? 0} new in range`} accent="from-indigo-500 to-blue-500" />
-        <Kpi label="Teachers" value={k?.teachers?.toLocaleString()} sub={k?.students && k?.teachers ? `1 per ${Math.round(k.students / k.teachers)} students` : ""} accent="from-sky-500 to-cyan-500" />
-        <Kpi label="Parents" value={k?.parents?.toLocaleString()} sub="with app logins" accent="from-cyan-500 to-teal-500" />
-        <Kpi label={source === "BIOMETRIC" ? "Attendance · biometric" : source === "TEACHER" ? "Attendance · online" : "Attendance"} value={fmt(k?.attendance_rate, "%")} sub={k?.biometric_share ? `${k?.absent_today ?? 0} absent · ${fmt(k.biometric_share, "%")} biometric` : `${k?.absent_today ?? 0} absent today`} accent="from-emerald-500 to-green-500" />
-        <Kpi label="Billed" value={fmt(k?.billed, "PKR")} sub="fees in range" accent="from-violet-500 to-indigo-500" />
-        <Kpi label="Collected" value={fmt(k?.collected, "PKR")} sub={`${fmt(k?.collection_rate, "%")} of billed`} accent="from-blue-500 to-indigo-600" />
-        <Kpi label="Outstanding" value={fmt(k?.pending, "PKR")} sub="still to collect" accent="from-orange-500 to-amber-500" />
-        <Kpi label="Defaulters" value={k?.defaulters?.toLocaleString()} sub="vouchers past due" accent="from-rose-500 to-red-500" />
+      <div className="mb-2 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Kpi icon="student" label="Students" value={k?.students?.toLocaleString()} sub={`${k?.new_admissions ?? 0} new in range`} accent="chalk" />
+        <Kpi icon="teacher" label="Teachers" value={k?.teachers?.toLocaleString()} sub={k?.students && k?.teachers ? `1 per ${Math.round(k.students / k.teachers)} students` : ""} accent="indigo" />
+        <Kpi icon="family" label="Parents" value={k?.parents?.toLocaleString()} sub="with app logins" accent="pencil" />
+        <Kpi icon="check" label={source === "BIOMETRIC" ? "Attendance · biometric" : source === "TEACHER" ? "Attendance · online" : "Attendance"} value={fmt(k?.attendance_rate, "%")} sub={k?.biometric_share ? `${k?.absent_today ?? 0} absent · ${fmt(k.biometric_share, "%")} biometric` : `${k?.absent_today ?? 0} absent today`} accent="chalk" />
+        <Kpi icon="invoice" label="Billed" value={fmt(k?.billed, "PKR")} sub="fees in range" accent="indigo" />
+        <Kpi icon="wallet" label="Collected" value={fmt(k?.collected, "PKR")} sub={`${fmt(k?.collection_rate, "%")} of billed`} accent="chalk" />
+        <Kpi icon="coins" label="Outstanding" value={fmt(k?.pending, "PKR")} sub="still to collect" accent="pencil" />
+        <Kpi icon="alert" label="Defaulters" value={k?.defaulters?.toLocaleString()} sub="vouchers past due" accent="brick" />
       </div>
+
+      <SectionTitle icon="chart" right={<span className="text-xs text-slate-500">Change a chart's type, width or order from its ⋯ menu</span>}>Your board</SectionTitle>
 
       {/* Chart grid */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
@@ -182,7 +190,7 @@ export default function OwnerHome() {
 
       {user?.role === "OWNER" && (
         <section className="mt-8">
-          <h2 className="mb-1 text-lg font-semibold">Subscription packages</h2>
+          <h2 className="mb-1 font-display text-xl font-semibold">Subscription packages</h2>
           <p className="mb-4 text-sm text-slate-500">Higher packages unlock the 🔒 charts above, plus more features.</p>
           <PlanCards compact />
         </section>
@@ -191,13 +199,26 @@ export default function OwnerHome() {
   );
 }
 
-function Kpi({ label, value, sub, accent }) {
+const KPI_ACCENT = {
+  indigo: ["bg-indigo-50 text-indigo-700", "bg-indigo-600"],
+  chalk: ["bg-chalk-50 text-chalk-600", "bg-chalk-500"],
+  pencil: ["bg-pencil-50 text-pencil-600", "bg-pencil-400"],
+  brick: ["bg-brick-50 text-brick-600", "bg-brick-500"],
+};
+
+function Kpi({ label, value, sub, accent = "indigo", icon }) {
+  const a = KPI_ACCENT[accent];
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-      <div className={cx("absolute inset-x-0 top-0 h-1 bg-gradient-to-r", accent)} />
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</div>
-      <div className="mt-1 truncate text-xl font-bold text-slate-900" title={value}>{value ?? "—"}</div>
-      <div className="truncate text-[11px] text-slate-500" title={sub}>{sub}</div>
+    <div className="rise relative overflow-hidden rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(31,28,23,0.04),0_4px_14px_-6px_rgba(31,28,23,0.08)]">
+      <span className={cx("absolute left-4 top-0 h-1 w-10 rounded-b", a[1])} />
+      <div className="flex items-start gap-3">
+        <span className={cx("grid h-10 w-10 shrink-0 place-items-center rounded-xl", a[0])}><Icon name={icon} /></span>
+        <div className="min-w-0">
+          <div className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{label}</div>
+          <div className="mt-1 truncate font-display text-2xl font-semibold leading-none text-slate-900" title={value}>{value ?? "—"}</div>
+          <div className="mt-1.5 truncate text-[11px] text-slate-500" title={sub}>{sub}</div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -213,10 +234,10 @@ function Widget({ w, ds, loading, onType, onSize, onRemove, onMove, first, last,
   const empty = ds?.data && toRows(ds).rows.length === 0;
 
   return (
-    <section className={cx("group flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md", SIZES[w.size] || SIZES.half)}>
+    <section className={cx("rise group flex flex-col rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(31,28,23,0.04),0_4px_14px_-6px_rgba(31,28,23,0.08)] transition hover:shadow-md", SIZES[w.size] || SIZES.half)}>
       <header className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold text-slate-800">{ds?.title || w.ds}</h3>
+          <h3 className="truncate font-display text-[15px] font-semibold text-slate-900">{ds?.title || w.ds}</h3>
           {ds?.unit && <div className="text-[11px] text-slate-400">{ds.unit === "PKR" ? "Amounts in PKR" : ds.unit === "%" ? "Percent" : `Count of ${ds.unit}`}</div>}
         </div>
         {ds && !ds.locked && (

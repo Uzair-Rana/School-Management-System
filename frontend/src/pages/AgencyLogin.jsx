@@ -4,6 +4,8 @@ import { api } from "../api";
 import { homeFor } from "../components/Shell";
 import { Alert, Button, Field, Input, useAction } from "../components/ui";
 import { useSession } from "../session";
+import { AuthLayout, AuthSheet } from "./Auth";
+import { Crest } from "../components/visuals";
 
 const DEMO = ["owner", "admin", "teacher", "parent", "student"];
 
@@ -31,24 +33,19 @@ export default function AgencyLogin() {
     });
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-slate-100 p-4">
-      <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-7 shadow-lg">
+    <AuthLayout brand={agency?.name || "School ERP"} tagline={agency?.city || undefined}>
+      <AuthSheet eyebrow={missing ? "Hmm…" : "Welcome back"} title={missing ? "School not found" : agency ? "Log in" : "Loading…"}
+        subtitle={missing ? `No school uses the address “${slug}”. Check the link you were given.` : agency ? undefined : ""}>
         {missing ? (
+          <Link to="/login" className="block text-sm font-medium text-indigo-700 hover:underline">Go to the main login</Link>
+        ) : !agency ? null : (
           <>
-            <h1 className="text-xl font-semibold">Agency not found</h1>
-            <p className="mt-2 text-sm text-slate-500">No agency uses the address “{slug}”. Check the link you were given.</p>
-            <Link to="/login" className="mt-4 block text-sm text-indigo-600 hover:underline">Go to the main login</Link>
-          </>
-        ) : !agency ? (
-          <p className="text-sm text-slate-500">Loading…</p>
-        ) : (
-          <>
-            <div className="mb-5 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-xl font-bold text-white">
-                {agency.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
+            <div className="mb-5 flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+              <Crest name={agency.name} className="h-12 w-12 shrink-0" />
+              <div className="min-w-0">
+                <div className="truncate font-display text-lg font-semibold">{agency.name}</div>
+                {agency.city && <div className="text-sm text-slate-500">{agency.city}</div>}
               </div>
-              <h1 className="mt-3 text-xl font-semibold">{agency.name}</h1>
-              {agency.city && <p className="text-sm text-slate-500">{agency.city}</p>}
             </div>
             <form className="space-y-3" onSubmit={(e) => (e.preventDefault(), login(email, password))}>
               <Field label="Email"><Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
@@ -71,7 +68,7 @@ export default function AgencyLogin() {
             <Link to="/forgot" className="mt-4 block text-center text-xs text-slate-500 hover:underline">Forgot password?</Link>
           </>
         )}
-      </div>
-    </div>
+      </AuthSheet>
+    </AuthLayout>
   );
 }

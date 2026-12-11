@@ -18,7 +18,7 @@ function ConsoleLoginForm() {
   const [password, setPassword] = useState("");
   const { busy, error, run } = useAction();
   return (
-    <AuthCard title="Platform console" subtitle="For you and your team only.">
+    <AuthCard eyebrow="Team only" title="Platform console" subtitle="For you and your team only.">
       <form
         className="space-y-3"
         onSubmit={(e) => {

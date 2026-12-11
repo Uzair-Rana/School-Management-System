@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { api, rows } from "../../api";
-import { Alert, Button, Card, Chip, Field, Input, Modal, PageHeader, Select, Stat, Table, cx, date, money, useAction, useApi } from "../../components/ui";
+import { Alert, Button, Card, Chip, Field, Input, Modal, Select, Stat, Table, cx, date, money, useAction, useApi } from "../../components/ui";
 import TodayTimetable from "../../components/TodayTimetable";
 import { useAttendance, useFeature, useLive, useSession } from "../../session";
+import { Hero, HeroChip, firstName, greeting } from "../../components/visuals";
 
 /** Parent (with sibling switcher) and Student home: attendance, fees and payment, notices. */
 export default function Family() {
@@ -16,15 +17,17 @@ export default function Family() {
 
   return (
     <>
+      <Hero
+        eyebrow={`${greeting()}, ${firstName(user)}!`}
+        title={child ? child.full_name : user.role === "PARENT" ? "My children" : "My school"}
+        subtitle={<SchoolHours />}
+      >
+        {children.length > 1 && children.map((c) => (
+          <button key={c.id} onClick={() => setChildId(c.id)} className={cx("rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition", c.id === childId ? "bg-pencil-300 text-chalk-900 ring-pencil-300" : "bg-white/10 text-white ring-white/20 hover:bg-white/20")}>{c.full_name}</button>
+        ))}
+        {children.length <= 1 && <HeroChip icon="calendar" value={new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" })} label="today" />}
+      </Hero>
       <TodayTimetable />
-      <PageHeader title={child ? child.full_name : "My children"} subtitle={<SchoolHours />} />
-      {children.length > 1 && (
-        <div className="mb-4 flex gap-2">
-          {children.map((c) => (
-            <button key={c.id} onClick={() => setChildId(c.id)} className={cx("rounded-full border px-3 py-1 text-sm", c.id === childId ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700")}>{c.full_name}</button>
-          ))}
-        </div>
-      )}
       {me && children.length === 0 && <Card>No students are linked to your account yet.</Card>}
       {childId && <ChildView id={childId} />}
     </>
@@ -48,12 +51,12 @@ function ChildView({ id }) {
   const due = list.reduce((a, v) => a + Number(v.balance), 0);
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="Attendance this session" value={s.percent != null ? `${s.percent}%` : "—"} sub={`${s.ABSENT || 0} absent · ${s.LATE || 0} late · ${s.LEAVE || 0} leave`} tone={s.percent != null && s.percent < 75 ? "bad" : undefined} />
-        <Stat label="Fees due" value={money(due)} tone={due > 0 ? "bad" : undefined} />
-        <Stat label="Days recorded" value={s.total || 0} />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Stat icon="check" accent="chalk" label="Attendance this session" value={s.percent != null ? `${s.percent}%` : "—"} sub={`${s.ABSENT || 0} absent · ${s.LATE || 0} late · ${s.LEAVE || 0} leave`} tone={s.percent != null && s.percent < 75 ? "bad" : undefined} />
+        <Stat icon="coins" accent="pencil" label="Fees due" value={money(due)} tone={due > 0 ? "bad" : undefined} />
+        <Stat icon="calendar" accent="indigo" label="Days recorded" value={s.total || 0} />
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Card title="Fees" pad={false}>
           <Table rows={vouchers && list} columns={[
             { key: "month", label: "Month", render: (v) => v.month.slice(0, 7) },

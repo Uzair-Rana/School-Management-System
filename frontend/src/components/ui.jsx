@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText } from "../api";
 import { useSession as useSessionSafe } from "../session";
+import Icon from "./icons";
 
 export function cx(...c) {
   return c.filter(Boolean).join(" ");
@@ -8,13 +9,13 @@ export function cx(...c) {
 
 export function Button({ variant = "primary", size = "md", className, ...p }) {
   const v = {
-    primary: "bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300",
+    primary: "bg-indigo-600 text-white shadow-sm shadow-indigo-900/20 hover:bg-indigo-700 disabled:bg-indigo-300 disabled:shadow-none",
     secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 disabled:text-slate-400",
     danger: "bg-rose-600 text-white hover:bg-rose-700 disabled:bg-rose-300",
     ghost: "text-slate-600 hover:bg-slate-100",
   }[variant];
   const s = { sm: "px-2.5 py-1 text-xs", md: "px-3.5 py-2 text-sm" }[size];
-  return <button className={cx("inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition disabled:cursor-not-allowed", v, s, className)} {...p} />;
+  return <button className={cx("inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition disabled:cursor-not-allowed", v, s, className)} {...p} />;
 }
 
 export function Field({ label, hint, error, children, className }) {
@@ -45,10 +46,10 @@ export function Select({ options = [], placeholder, ...p }) {
 
 export function Card({ title, actions, children, className, pad = true }) {
   return (
-    <section className={cx("rounded-lg border border-slate-200 bg-white shadow-sm", className)}>
+    <section className={cx("rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(31,28,23,0.04),0_4px_14px_-6px_rgba(31,28,23,0.08)]", className)}>
       {(title || actions) && (
         <header className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-          <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
+          <h2 className="font-display text-[15px] font-semibold text-slate-900">{title}</h2>
           <div className="flex items-center gap-2">{actions}</div>
         </header>
       )}
@@ -57,12 +58,27 @@ export function Card({ title, actions, children, className, pad = true }) {
   );
 }
 
-export function Stat({ label, value, sub, tone }) {
+const STAT_ACCENT = {
+  indigo: ["bg-indigo-50 text-indigo-700", "bg-indigo-600"],
+  chalk: ["bg-chalk-50 text-chalk-600", "bg-chalk-500"],
+  pencil: ["bg-pencil-50 text-pencil-600", "bg-pencil-400"],
+  brick: ["bg-brick-50 text-brick-600", "bg-brick-500"],
+};
+
+/** Report-card style figure: icon sticker, serif number, coloured tab on top. */
+export function Stat({ label, value, sub, tone, icon, accent }) {
+  const a = STAT_ACCENT[tone === "bad" ? "brick" : accent || "indigo"];
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</div>
-      <div className={cx("mt-1 text-2xl font-semibold tabular-nums", tone === "bad" ? "text-rose-600" : "text-slate-900")}>{value}</div>
-      {sub && <div className="mt-0.5 text-xs text-slate-500">{sub}</div>}
+    <div className="rise relative overflow-hidden rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(31,28,23,0.04),0_4px_14px_-6px_rgba(31,28,23,0.08)]">
+      <span className={cx("absolute left-4 top-0 h-1 w-10 rounded-b", a[1])} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{label}</div>
+          <div className={cx("mt-1.5 truncate font-display text-[28px] font-semibold leading-none tabular-nums", tone === "bad" ? "text-brick-600" : "text-slate-900")}>{value}</div>
+        </div>
+        {icon && <span className={cx("grid h-10 w-10 shrink-0 place-items-center rounded-xl", a[0])}><Icon name={icon} /></span>}
+      </div>
+      {sub && <div className="mt-2 text-xs text-slate-500">{sub}</div>}
     </div>
   );
 }
@@ -71,7 +87,7 @@ export function PageHeader({ title, subtitle, actions }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
+        <h1 className="font-display text-2xl font-semibold text-slate-900"><span className="highlight">{title}</span></h1>
         {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
       </div>
       <div className="flex flex-wrap gap-2">{actions}</div>
@@ -117,7 +133,7 @@ export function Table({ columns, rows, empty = "Nothing here yet.", onRow, rowKe
     <div className="overflow-x-auto">
       <table className="min-w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
+          <tr className="border-b border-slate-200 bg-slate-50/70 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
             {columns.map((c) => (
               <th key={c.key || c.label} className={cx("whitespace-nowrap px-3 py-2", c.className)}>
                 {c.label}
@@ -128,7 +144,7 @@ export function Table({ columns, rows, empty = "Nothing here yet.", onRow, rowKe
         <tbody>
           {rows?.length ? (
             rows.map((r) => (
-              <tr key={rowKey(r)} onClick={onRow ? () => onRow(r) : undefined} className={cx("border-b border-slate-100 last:border-0", onRow && "cursor-pointer hover:bg-slate-50")}>
+              <tr key={rowKey(r)} onClick={onRow ? () => onRow(r) : undefined} className={cx("border-b border-slate-100 last:border-0", onRow && "cursor-pointer hover:bg-pencil-50/60")}>
                 {columns.map((c) => (
                   <td key={c.key || c.label} className={cx("px-3 py-2 align-middle", c.className)}>
                     {c.render ? c.render(r) : r[c.key] ?? "—"}
@@ -159,9 +175,9 @@ export function Modal({ open, title, onClose, children, footer, wide }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 pt-16" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div className={cx("w-full rounded-lg bg-white shadow-xl", wide ? "max-w-3xl" : "max-w-lg")} role="dialog" aria-modal="true">
+      <div className={cx("w-full overflow-hidden rounded-xl bg-white shadow-2xl", wide ? "max-w-3xl" : "max-w-lg")} role="dialog" aria-modal="true">
         <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-          <h3 className="font-semibold">{title}</h3>
+          <h3 className="font-display text-lg font-semibold">{title}</h3>
           <button onClick={onClose} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
             ✕
           </button>
@@ -183,7 +199,7 @@ export function Tabs({ tabs, value, onChange }) {
   return (
     <div className="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200">
       {tabs.map((t) => (
-        <button key={t.value} onClick={() => onChange(t.value)} className={cx("whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium", value === t.value ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-800")}>
+        <button key={t.value} onClick={() => onChange(t.value)} className={cx("whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium", value === t.value ? "border-pencil-400 text-indigo-800" : "border-transparent text-slate-500 hover:text-slate-800")}>
           {t.label}
         </button>
       ))}

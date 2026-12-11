@@ -3,13 +3,13 @@
 // hairline grid, tooltips on every mark, legend for >= 2 series, a table view for every chart.
 
 // Validated reference palette (light), fixed order - never cycled or re-ordered by rank.
-export const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
+export const SERIES = ["#2c5aa8", "#e0951a", "#2f8a63", "#7c5bb5", "#d0563c", "#2a9fd6", "#b5476e", "#8a8a2e"]; // school theme: blazer navy, pencil, chalk green, plum, brick, sky, rose, olive
 const SEQ = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]; // sequential blue
-const INK = "#191919";
-const INK2 = "#666666";
-const GRID = "#e7e7e7";
-const AXIS = "#c2c2c2";
-const FONT = 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
+const INK = "#1f1c17";
+const INK2 = "#6b6455";
+const GRID = "#eee8da";
+const AXIS = "#d4ccb9";
+const FONT = '"Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
 
 export const CHART_TYPES = {
   line: "Line",
@@ -228,7 +228,7 @@ function gauge(ds, type) {
     return base(ds, {
       series: [{ type: "gauge", startAngle: 90, endAngle: -270, radius: "86%", pointer: { show: false },
         progress: { show: true, roundCap: true, width: 14, itemStyle: { color: SERIES[0] } },
-        axisLine: { lineStyle: { width: 14, color: [[1, "#eef2f7"]] } }, splitLine: { show: false }, axisTick: { show: false }, axisLabel: { show: false },
+        axisLine: { lineStyle: { width: 14, color: [[1, "#efe9dc"]] } }, splitLine: { show: false }, axisTick: { show: false }, axisLabel: { show: false },
         detail: { valueAnimation: true, offsetCenter: [0, 0], fontSize: 26, fontWeight: 700, color: INK, formatter: (x) => fmt(x, "%") },
         title: { offsetCenter: [0, "30%"], fontSize: 12, color: INK2 },
         data: [{ value: v, name: ds.data.label }] }],
@@ -236,7 +236,7 @@ function gauge(ds, type) {
   return base(ds, {
     series: [{ type: "gauge", min: 0, max: 100, radius: "92%", center: ["50%", "60%"], startAngle: 200, endAngle: -20,
       progress: { show: true, width: 14, roundCap: true, itemStyle: { color: SERIES[0] } },
-      axisLine: { roundCap: true, lineStyle: { width: 14, color: [[1, "#eef2f7"]] } },
+      axisLine: { roundCap: true, lineStyle: { width: 14, color: [[1, "#efe9dc"]] } },
       pointer: { length: "55%", width: 4, itemStyle: { color: INK } }, anchor: { show: true, size: 10, itemStyle: { color: INK } },
       axisTick: { show: false }, splitLine: { length: 6, lineStyle: { color: AXIS } }, axisLabel: { color: INK2, fontSize: 10, distance: 18 },
       detail: { valueAnimation: true, offsetCenter: [0, "38%"], fontSize: 24, fontWeight: 700, color: INK, formatter: (x) => fmt(x, "%") },

@@ -1,9 +1,118 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ Schoolhouse theme
+   Navy "blazer" primary (re-mapped onto Tailwind's indigo so every page follows),
+   warm paper neutrals (re-mapped onto slate), chalkboard green and pencil yellow accents. */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-hand: "Caveat", "Segoe Print", cursive;
+
+  --color-indigo-50: #eef2fb;
+  --color-indigo-100: #dce4f6;
+  --color-indigo-200: #b9c8ec;
+  --color-indigo-300: #8fa6dd;
+  --color-indigo-400: #6382cb;
+  --color-indigo-500: #4263b5;
+  --color-indigo-600: #2c4a97;
+  --color-indigo-700: #243d7d;
+  --color-indigo-800: #1f3466;
+  --color-indigo-900: #1b2c53;
+  --color-indigo-950: #121d38;
+
+  --color-slate-50: #faf8f3;
+  --color-slate-100: #f3efe6;
+  --color-slate-200: #e7e1d3;
+  --color-slate-300: #d4ccb9;
+  --color-slate-400: #a69e8b;
+  --color-slate-500: #7a7363;
+  --color-slate-600: #5d574a;
+  --color-slate-700: #47423a;
+  --color-slate-800: #2e2a24;
+  --color-slate-900: #1f1c17;
+  --color-slate-950: #13110e;
+
+  --color-chalk-50: #eef5f1;
+  --color-chalk-100: #d5e6dd;
+  --color-chalk-200: #a9cbb9;
+  --color-chalk-300: #76a88e;
+  --color-chalk-400: #4d8467;
+  --color-chalk-500: #33684f;
+  --color-chalk-600: #27523f;
+  --color-chalk-700: #1f4134;
+  --color-chalk-800: #19352b;
+  --color-chalk-900: #132a22;
+  --color-chalk-950: #0c1d17;
+
+  --color-pencil-50: #fff8e6;
+  --color-pencil-100: #feedbf;
+  --color-pencil-200: #fcdc85;
+  --color-pencil-300: #f9c84a;
+  --color-pencil-400: #f2b322;
+  --color-pencil-500: #db9612;
+  --color-pencil-600: #b5730c;
+
+  --color-brick-50: #fbefeb;
+  --color-brick-100: #f6d9cf;
+  --color-brick-400: #d9714f;
+  --color-brick-500: #c4553a;
+  --color-brick-600: #a3412b;
+}
+
+body {
+  background-color: #f6f2e9;
+  /* faint graph-paper grid */
+  background-image:
+    linear-gradient(rgba(44, 74, 151, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(44, 74, 151, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.01em;
 }
 
 .input {
-  @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-100;
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-100;
+}
+
+/* Chalkboard surface: deep green with a soft vignette and chalk-dust grain. */
+.chalkboard {
+  background-color: #1f4134;
+  background-image:
+    radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.07), transparent 55%),
+    radial-gradient(100% 80% at 100% 100%, rgba(0, 0, 0, 0.25), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.chalkboard nav {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+/* Ruled notebook paper, with the red margin line. */
+.ruled {
+  background-color: #fffdf8;
+  background-image:
+    linear-gradient(90deg, transparent 38px, rgba(196, 85, 58, 0.35) 38px, rgba(196, 85, 58, 0.35) 39px, transparent 39px),
+    repeating-linear-gradient(transparent, transparent 31px, rgba(44, 74, 151, 0.08) 31px, rgba(44, 74, 151, 0.08) 32px);
+}
+
+/* Highlighter swipe under page titles. */
+.highlight {
+  background-image: linear-gradient(transparent 62%, rgba(249, 200, 74, 0.55) 62%, rgba(249, 200, 74, 0.55) 92%, transparent 92%);
+  padding: 0 0.15em;
+  margin: 0 -0.15em;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
 }

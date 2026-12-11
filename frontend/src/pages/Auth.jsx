@@ -4,19 +4,90 @@ import { api } from "../api";
 import { homeFor } from "../components/Shell";
 import { Alert, Button, Field, Input, Textarea, useAction } from "../components/ui";
 import { useSession } from "../session";
+import Icon from "../components/icons";
+import { ChalkDoodles, Crest, SchoolScene } from "../components/visuals";
 
-export function AuthCard({ title, subtitle, children }) {
+const FEATURES = [
+  ["check", "Attendance in a tap", "Teachers, biometric devices, or both."],
+  ["coins", "Fees without the paperwork", "Vouchers, receipts and dues, tracked."],
+  ["family", "Parents stay in the loop", "Notices, timetables and absence replies."],
+];
+
+/** Split sign-in screen: chalkboard with the schoolhouse on the left, the form on paper on the right. */
+export function AuthLayout({ children, brand = "School ERP", tagline }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-slate-100 p-4">
-      <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-7 shadow-lg">
-        <div className="mb-5">
-          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-600">School ERP</div>
-          <h1 className="mt-1 text-xl font-semibold">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+    <div className="flex min-h-screen">
+      <aside className="chalkboard sticky top-0 relative hidden h-screen w-[46%] max-w-2xl flex-col overflow-hidden text-chalk-100 lg:flex">
+        <ChalkDoodles />
+        <div className="relative flex shrink-0 items-center gap-3 px-10 pt-8">
+          <Crest name={brand} className="h-12 w-12 drop-shadow" />
+          <div>
+            <div className="font-display text-xl font-semibold text-[#fbf7ec]">{brand}</div>
+            <div className="font-hand text-lg leading-none text-pencil-300">{tagline || "school management, made simple"}</div>
+          </div>
         </div>
-        {children}
+        <div className="relative shrink-0 px-10 pt-[6vh]">
+          <h2 className="font-display text-3xl font-semibold leading-tight text-[#fbf7ec] xl:text-[2.6rem]">
+            Every class, every register, <span className="text-pencil-300">every fee</span>, in one place.
+          </h2>
+          <ul className="mt-6 space-y-3.5 [@media(max-height:640px)]:hidden">
+            {FEATURES.map(([icon, title, hint]) => (
+              <li key={title} className="flex items-start gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-pencil-200 ring-1 ring-white/15"><Icon name={icon} /></span>
+                <span>
+                  <span className="block font-semibold text-white">{title}</span>
+                  <span className="block text-sm text-chalk-100/75">{hint}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="relative flex min-h-0 flex-1 items-end justify-center pt-4">
+          <SchoolScene className="h-full max-h-64 w-auto" />
+        </div>
+        <div className="relative h-4 bg-[#6f5236]">
+          <span className="absolute -top-1.5 left-12 h-2.5 w-10 rounded-full bg-[#fbf7ec]" />
+          <span className="absolute -top-1.5 left-26 h-2.5 w-6 rounded-full bg-pencil-200" />
+          <span className="absolute -top-2.5 right-16 h-4 w-14 rounded-sm bg-[#5d574a]" />
+        </div>
+      </aside>
+
+      <main className="flex flex-1 flex-col">
+        {/* small screens: chalkboard strip with crest */}
+        <div className="chalkboard relative flex items-center gap-3 overflow-hidden px-5 py-4 lg:hidden">
+          <Crest name={brand} className="h-10 w-10" />
+          <div>
+            <div className="font-display text-lg font-semibold text-[#fbf7ec]">{brand}</div>
+            <div className="font-hand text-base leading-none text-pencil-300">{tagline || "school management, made simple"}</div>
+          </div>
+        </div>
+        <div className="flex flex-1 items-center justify-center p-5 sm:p-10">{children}</div>
+        <p className="pb-5 text-center text-xs text-slate-400">© {new Date().getFullYear()} {brand}</p>
+      </main>
+    </div>
+  );
+}
+
+/** The form card itself: a sheet of ruled paper with a pencil-yellow tab. */
+export function AuthSheet({ title, subtitle, eyebrow = "Welcome back", children }) {
+  return (
+    <div className="rise relative w-full max-w-md">
+      <div className="absolute -top-3 left-8 z-10 rounded-md bg-pencil-300 px-3 py-1 font-hand text-lg leading-none text-chalk-900 shadow-sm">{eyebrow}</div>
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 pt-9 shadow-[0_20px_50px_-20px_rgba(31,28,23,0.35)] sm:p-9 sm:pt-10">
+        <span className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-indigo-600 via-chalk-500 to-pencil-400" />
+        <h1 className="font-display text-3xl font-semibold text-slate-900">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>}
+        <div className="mt-6">{children}</div>
       </div>
     </div>
+  );
+}
+
+export function AuthCard({ title, subtitle, children, eyebrow }) {
+  return (
+    <AuthLayout>
+      <AuthSheet title={title} subtitle={subtitle} eyebrow={eyebrow}>{children}</AuthSheet>
+    </AuthLayout>
   );
 }
 
@@ -24,11 +95,11 @@ export function AuthCard({ title, subtitle, children }) {
 // build shows the normal email + password form. Accounts come from `manage.py seed_demo`.
 const DEMO_PASSWORD = "Demo-2026!";
 const DEMO_ROLES = [
-  { label: "Owner", email: "owner@demo.pk", hint: "Billing, admins, money view" },
-  { label: "Admin", email: "admin@demo.pk", hint: "Students, teachers, fees" },
-  { label: "Teacher", email: "teacher@demo.pk", hint: "Mark attendance" },
-  { label: "Parent", email: "parent@demo.pk", hint: "Two children, pay fees" },
-  { label: "Student", email: "student@demo.pk", hint: "Attendance and fees" },
+  { label: "Owner", email: "owner@demo.pk", hint: "Billing, admins, money view", icon: "chart", tone: "bg-indigo-50 text-indigo-700" },
+  { label: "Admin", email: "admin@demo.pk", hint: "Students, teachers, fees", icon: "shield", tone: "bg-chalk-50 text-chalk-600" },
+  { label: "Teacher", email: "teacher@demo.pk", hint: "Mark attendance", icon: "teacher", tone: "bg-pencil-50 text-pencil-600" },
+  { label: "Parent", email: "parent@demo.pk", hint: "Two children, pay fees", icon: "family", tone: "bg-brick-50 text-brick-600" },
+  { label: "Student", email: "student@demo.pk", hint: "Attendance and fees", icon: "student", tone: "bg-indigo-50 text-indigo-700" },
 ];
 const CONSOLE_DEMO = { email: "admin@example.com", password: "ChangeMe-2026!" };
 
@@ -51,20 +122,28 @@ function DemoLogin({ onUseForm }) {
     });
 
   return (
-    <AuthCard title="Choose a role" subtitle="Greenfield Demo School · one click, no password">
+    <AuthCard title="Choose a role" subtitle="Greenfield Demo School · one click, no password" eyebrow="Demo school">
       <div className="space-y-2">
         {DEMO_ROLES.map((r) => (
-          <button key={r.email} disabled={busy} onClick={() => enterSchool(r.email)} className="flex w-full items-center justify-between rounded-md border border-slate-200 px-3 py-2.5 text-left hover:border-indigo-400 hover:bg-indigo-50 disabled:opacity-50">
-            <span className="font-medium">{r.label}</span>
-            <span className="text-xs text-slate-500">{r.hint}</span>
+          <button key={r.email} disabled={busy} onClick={() => enterSchool(r.email)} className="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left transition hover:-translate-y-px hover:border-indigo-300 hover:shadow-sm disabled:opacity-50">
+            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${r.tone}`}><Icon name={r.icon} className="h-[18px] w-[18px]" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-slate-800">{r.label}</span>
+              <span className="block truncate text-xs text-slate-500">{r.hint}</span>
+            </span>
+            <Icon name="arrow" className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-indigo-600" />
           </button>
         ))}
-        <button disabled={busy} onClick={enterConsole} className="flex w-full items-center justify-between rounded-md border border-indigo-200 bg-indigo-50 px-3 py-2.5 text-left hover:border-indigo-400 disabled:opacity-50">
-          <span className="font-medium text-indigo-800">Platform Admin</span>
-          <span className="text-xs text-indigo-600">Your console</span>
+        <button disabled={busy} onClick={enterConsole} className="chalkboard group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:-translate-y-px hover:shadow-md disabled:opacity-50">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-pencil-300 text-chalk-900"><Icon name="building" className="h-[18px] w-[18px]" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-white">Platform Admin</span>
+            <span className="block text-xs text-chalk-100/70">Your console for every school</span>
+          </span>
+          <Icon name="arrow" className="h-4 w-4 text-chalk-100/60 transition group-hover:translate-x-0.5" />
         </button>
         <Alert>{error && `${error} Run "python manage.py seed_demo" if the demo school is missing.`}</Alert>
-        <button className="pt-1 text-xs text-slate-500 hover:underline" onClick={onUseForm}>
+        <button className="pt-2 text-xs font-medium text-indigo-700 hover:underline" onClick={onUseForm}>
           Use email and password instead
         </button>
       </div>
@@ -100,8 +179,9 @@ function PasswordLogin() {
         <div className="space-y-2">
           <p className="text-sm text-slate-600">You belong to more than one school. Choose one:</p>
           {choices.map((c) => (
-            <button key={c.schema} onClick={() => submit(c.schema)} className="block w-full rounded-md border border-slate-200 px-3 py-2.5 text-left text-sm hover:border-indigo-400 hover:bg-indigo-50">
-              <div className="font-medium">{c.name}</div>
+            <button key={c.schema} onClick={() => submit(c.schema)} className="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-3 py-2.5 text-left text-sm transition hover:border-indigo-300 hover:shadow-sm">
+              <Crest name={c.name} className="h-8 w-8 shrink-0" />
+              <span className="font-semibold">{c.name}</span>
             </button>
           ))}
           <Alert>{error}</Alert>
@@ -124,8 +204,8 @@ function PasswordLogin() {
             <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
           <Alert>{error}</Alert>
-          <Button className="w-full" disabled={busy}>
-            {busy ? "Logging in…" : "Log in"}
+          <Button className="w-full py-2.5" disabled={busy}>
+            {busy ? "Logging in…" : <>Log in <Icon name="arrow" className="h-4 w-4" /></>}
           </Button>
           <div className="flex justify-between text-xs text-slate-500">
             <Link to="/forgot" className="hover:underline">
@@ -181,7 +261,7 @@ export function AcceptInvite() {
     );
   if (!invite) return <AuthCard title="Loading invite…" />;
   return (
-    <AuthCard title={`Join ${invite.school}`} subtitle={`You were added as ${invite.role.toLowerCase()} with ${invite.email}.`}>
+    <AuthCard eyebrow="You're invited" title={`Join ${invite.school}`} subtitle={`You were added as ${invite.role.toLowerCase()} with ${invite.email}.`}>
       <form className="space-y-3" onSubmit={submit}>
         <Field label="Your full name">
           <Input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
@@ -210,7 +290,7 @@ export function ForgotPassword() {
   const { busy, error, run } = useAction();
 
   return (
-    <AuthCard title="Reset password" subtitle={step === 1 ? "We will email you a 6-digit code." : `Enter the code sent to ${email}.`}>
+    <AuthCard eyebrow="No worries" title="Reset password" subtitle={step === 1 ? "We will email you a 6-digit code." : `Enter the code sent to ${email}.`}>
       {done ? (
         <>
           <Alert tone="ok">{done}</Alert>
@@ -278,7 +358,7 @@ export function ParentReply() {
   }, [token, setError]);
 
   return (
-    <AuthCard title="Absence reason" subtitle={info ? `${info.student} · ${info.date} · ${info.status.toLowerCase()}` : ""}>
+    <AuthCard eyebrow="From the school" title="Absence reason" subtitle={info ? `${info.student} · ${info.date} · ${info.status.toLowerCase()}` : ""}>
       {done ? (
         <Alert tone="ok">{done}</Alert>
       ) : (
